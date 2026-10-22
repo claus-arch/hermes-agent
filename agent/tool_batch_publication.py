@@ -163,7 +163,7 @@ class ConcurrentBatchLanding:
             budget=self.budget, tool_duration=tool_duration, is_error=is_error, blocked=blocked,
             effect_disposition=effect_disposition, observed=outcome is not None,
             facts=facts,
-            error_preview=lambda res: te._multimodal_text_summary(res)[:200],
+            error_preview=te._extract_error_preview,
             land=self._lander(index, held), guardrail=held.defer_observation if held else None,
         )
         if committed is None:
