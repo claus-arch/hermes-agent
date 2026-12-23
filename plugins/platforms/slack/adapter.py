@@ -1304,7 +1304,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
                     "[Slack] Error while closing Socket Mode handler: %s", e, exc_info=True)
             finally:
                 session = getattr(client, "aiohttp_client_session", None)
-                if getattr(session, "closed", None) is False:
+                if session is not None and getattr(session, "closed", None) is False:
                     try:
                         await asyncio.wait_for(
                             session.close(), timeout=_SOCKET_TASK_CANCEL_TIMEOUT_S
@@ -4301,7 +4301,8 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         except Exception as e:
             if not self._eyes_scope_warned:
                 self._eyes_scope_warned = True
-                logger.warning("[Slack] reactions.get failed, ignore_if_eyes inactive (needs reactions:read): %s", e)
+                logger.warning("[Slack] reactions.get failed, ignore_if_eyes inactive (needs reactions:read): %s", e,
+                    exc_info=True)
             return False
         self_uids = {u for u in (bot_uid, self._bot_user_id) if u}
         for reaction in reactions:
